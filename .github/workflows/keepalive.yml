@@ -1,0 +1,25 @@
+# Empêche Supabase de mettre le projet en pause faute d'activité (offre gratuite).
+# Le jeu n'utilise que le temps réel, qui ne compte pas toujours comme activité :
+# on interroge donc l'API tous les deux jours. La clé publique est déjà dans le code du jeu.
+name: Garder Supabase éveillé
+
+on:
+  schedule:
+    - cron: "17 6 */2 * *"
+  workflow_dispatch:
+
+permissions:
+  actions: write
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Interroger l'API Supabase
+        run: |
+          curl -sS -o /dev/null -w "%{http_code}\n" \
+            -H "apikey: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhjZGJma216ZmpremZma2JkaGtlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTE1NTk0OTksImV4cCI6MjEwNzEzNTQ5OX0.YB7RtbiWpHK4LTfC8RxkcpcNBXeI6LyGmY6Ccd2_d1Q" \
+            -H "Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhjZGJma216ZmpremZma2JkaGtlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTE1NTk0OTksImV4cCI6MjEwNzEzNTQ5OX0.YB7RtbiWpHK4LTfC8RxkcpcNBXeI6LyGmY6Ccd2_d1Q" \
+            "https://hcdbfkmzfjkzffkbdhke.supabase.co/rest/v1/"
+      # GitHub coupe les tâches planifiées d'un dépôt sans activité depuis 60 jours : on les garde actives
+      - uses: gautamkrishnar/keepalive-workflow@v2
